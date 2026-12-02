@@ -1,0 +1,114 @@
+paths:
+  input_dir: data/input
+  output_dir: data/output
+  log_file: logs/pdfbench.log
+
+engines:
+  - docling
+
+device: auto  # auto | cpu | cuda
+
+timeout_seconds: 600
+
+docling:
+  do_ocr: false
+  do_table_structure: true
+  do_formula_enrichment: true
+  # true = только тело HTML (без <head>/CSS Docling); false = полный документ
+  html_fragment: true
+  # убирать подписи осей/деления графиков, попавшие в текст поверх picture
+  filter_chart_text: true
+  # склеивать абзацы, разорванные посередине предложения (PDF line wrap / переносы)
+  merge_broken_paragraphs: true
+  # УДК/ГРНТИ/DOI из середины текста — отдельным блоком перед статьёй
+  promote_meta_identifiers: true
+  # dehyphen / склейки предлога / ложные пробелы / URL
+  cleanup_text: true
+  # восстановить FormulaItem с пустым/битым LaTeX из PDF words (блоки g/A/B)
+  recover_broken_formulas: true
+  # P12: валидация LaTeX + сверка с PDF-областью; при неудаче — PNG и fallback_image
+  verify_formulas: true
+  # резать неизвестные склейки предлога, если PyMuPDF подтверждает буквицу/зазор
+  unglue_dropcaps_geometric: true
+  dropcap_size_ratio: 1.35
+  dropcap_gap_ratio: 1.8
+  # сноски (footnote) — в конец основного текста, перед «Литература»
+  footnotes_to_end: true
+  # сохранять рисунки в data/output/.../images/
+  generate_picture_images: true
+  images_scale: 2.0
+  # переименовать файлы в images/ → «Img 1.png», «Img 2.png», …
+  rename_images: true
+  image_file_pattern: "Img {n}"
+  # в result.md вместо ![Image](...) — маркеры «1. img», «2. img», …
+  number_images_in_text: true
+  image_text_placeholder: "{n}. img"
+  # в result.html не вставлять <img>, оставлять только подпись к рисунку
+  html_captions_only: true
+  # подписи «Ил. N. …» / «Рис. N. …» — жирным в result.md и result.html
+  bold_figure_captions: true
+  # P13: сверять числа/разделители/единицы ячеек таблиц с текстовым слоем PDF;
+  # дефекты только пишутся в changes.jsonl (decision=defect), текст не меняется
+  check_tables: true
+  # P14: сохранять текст осей/легенд графиков в meta рисунка до удаления из потока
+  attach_chart_texts: true
+  # P14: двусторонняя привязка подписей к ближайшим рисункам (meta refs)
+  link_figure_captions: true
+
+correction:
+  # false = в пайплайне без нейросети (хватает постпроцесса Docling);
+  # разово включить: pdfbench pipeline --with-correct / pdfbench correct --enable
+  enabled: false
+  # true = при ручном correct в пайплайне сразу писать result.corrected.* (--apply)
+  pipeline_apply: true
+  provider: cloud_ru
+  base_url: https://foundation-models.api.cloud.ru/v1
+  model: openai/gpt-oss-120b
+  api_key_env: CLOUD_RU_API_KEY
+
+  temperature: 0
+  # Контекст модели openai/gpt-oss-120b ≈ 131072 токенов
+  context_window_tokens: 131072
+  # Ответ на один абзац: reasoning + JSON (не раздувать до всего окна)
+  max_completion_tokens: 1500
+  # Сколько соседних абзацев слева/справа давать модели как контекст
+  context_paragraphs: 3
+
+  suspicious_only: true
+  max_change_ratio: 0.15
+
+  protect_numbers: true
+  protect_doi: true
+  protect_references: true
+  protect_emails: true
+  cache: true
+
+  # Тариф Cloud.ru Foundation Models, gpt-oss-120b, ₽ / 1M токенов (с НДС)
+  pricing:
+    currency: RUB
+    input_per_million: 15.86
+    output_per_million: 61.00
+
+
+align:
+  text_similarity_threshold: 0.9
+  iou_threshold: 0.3
+  reading_order_window: 8
+
+type_maps:
+  docling:
+    title: title
+    section_header: heading
+    paragraph: paragraph
+    text: paragraph
+    list_item: list_item
+    table: table
+    picture: figure
+    figure: figure
+    caption: caption
+    formula: formula
+    equation: formula
+    footnote: footnote
+    page_header: header_footer
+    page_footer: header_footer
+    reference: reference

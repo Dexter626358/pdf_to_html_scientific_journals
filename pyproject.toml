@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-bench"
+version = "0.1.0"
+description = "PDF processing stand based on Docling for scientific articles"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = "MIT"
+authors = [{ name = "pdf-bench" }]
+dependencies = [
+  "typer>=0.12",
+  "pyyaml>=6.0",
+  "pydantic>=2.6",
+  "pymupdf>=1.24",
+  "rapidfuzz>=3.6",
+  "Pillow>=10.0",
+  "rich>=13.0",
+  "docling>=2.15",
+  "openai>=1.40",
+  "python-dotenv>=1.0",
+  "pymorphy3>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+pdfbench = "pdfbench.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "integration: paid Cloud.ru tests (need RUN_CLOUD_RU_INTEGRATION=1 and CLOUD_RU_API_KEY)",
+]
+
+[tool.ruff.lint]
+# Typer uses Option()/Argument() in function defaults by design.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/pdfbench/engines/docling_engine.py" = ["BLE001"]
+"src/pdfbench/engines/docling_postprocess.py" = ["SIM103"]
+"src/pdfbench/engines/base.py" = ["BLE001"]
+"src/pdfbench/runner.py" = ["BLE001"]
+"src/pdfbench/cli.py" = ["BLE001"]
+"src/pdfbench/config.py" = ["BLE001"]
+"src/pdfbench/correction/service.py" = ["BLE001", "TRY004", "TRY203", "ISC004"]
+"src/pdfbench/correction/providers/cloud_ru.py" = ["BLE001"]
+"src/pdfbench/correction/detector.py" = ["SIM102"]
+"src/pdfbench/processing/figures.py" = ["BLE001", "S110"]
+"tests/test_correction.py" = ["RUF012"]
